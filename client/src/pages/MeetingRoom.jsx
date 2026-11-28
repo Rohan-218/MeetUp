@@ -7,6 +7,7 @@ import useChat from "../hooks/useChat";
 import ChatPanel from '../components/meeting/ChatPanel';
 import ParticipantList from '../components/meeting/ParticipantList';
 import ControlBar from '../components/meeting/ControlBar';
+import toast from 'react-hot-toast';
 
 const MeetingRoom = () => {
 
@@ -31,11 +32,13 @@ const MeetingRoom = () => {
     const isHost = true;
 
     const handleLeave = () => {
-        endMeeting()
+        toast("You left the meeting");
+        navigate("/dashboard");
     };
 
     const handleEndMeeting = () => {
-        endMeeting()
+        endMeeting();
+        toast("Meeting ended for all participants");
     ;}
 
     return (
