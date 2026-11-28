@@ -6,6 +6,7 @@ import useWebRTC from "../hooks/useWebRTC";
 import useChat from "../hooks/useChat";
 import ChatPanel from '../components/meeting/ChatPanel';
 import ParticipantList from '../components/meeting/ParticipantList';
+import ControlBar from '../components/meeting/ControlBar';
 
 const MeetingRoom = () => {
 
@@ -13,7 +14,7 @@ const MeetingRoom = () => {
     const navigate = useNavigate();
     const userData = dummyUser;
     
-    const [isParticipantsOpen, setIsParticipantsOpen] = useState(true);
+    const [isParticipantsOpen, setIsParticipantsOpen] = useState(false);
 
     const handleMeetingEnded = useCallback(() => {
         navigate('/dashboard')
@@ -30,11 +31,11 @@ const MeetingRoom = () => {
     const isHost = true;
 
     const handleLeave = () => {
-
+        endMeeting()
     };
 
     const handleEndMeeting = () => {
-
+        endMeeting()
     ;}
 
     return (
@@ -83,10 +84,26 @@ const MeetingRoom = () => {
                     remoteUsers={remoteUsers}
                     meetingHostId={dummyUser.id}
                 />
-                
-                {/* Bottom Floating Control Bar */}
 
             </div>
+
+            {/* Bottom Floating Control Bar */}
+            <ControlBar
+                roomId={meetingId || dummyMeetingDetails.meetingId}
+                audioEnabled={audioEnabled}
+                videoEnabled={videoEnabled}
+                onToggleAudio={toggleAudio}
+                onToggleVideo={toggleVideo}
+                onToggleChat={toggleChat}
+                onToggleParticipants={()=> setIsParticipantsOpen((prev)=> !prev)}
+                isChatOpen={isChatOpen}
+                isParticipantsOpen={isParticipantsOpen}
+                unreadCount={unreadCount}
+                participantCount={1 + remoteUsers.length}
+                isHost={isHost}
+                onLeave={handleLeave}
+                onEndMeeting={handleEndMeeting}
+            />
             
         </div>
     );
