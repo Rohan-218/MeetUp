@@ -3,12 +3,13 @@ import React, { useEffect, useState } from "react";
 import { dummyStats, dummyUser } from "../assets/asset";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-hot-toast";
+import { useUser } from "@clerk/react";
 
 const Dashboard = () => {
 
     const navigate = useNavigate();
     const stats = dummyStats;
-    const user = dummyUser;
+    const {user} = useUser();
     const userName = user?.fullName || user?.firstName || "user";
     const userEmail = user?.primaryEmailAddress?.emailAddress || "email";
 
