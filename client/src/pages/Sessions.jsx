@@ -3,12 +3,20 @@ import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { dummySessions } from '../assets/asset';
 import EmptySessions from '../components/sessions/EmptySessions';
+import SessionCard from '../components/sessions/SessionCard';
 
 const Sessions = () => {
 
     const [sessions] = useState(dummySessions);
     const [selectedSession, setSelectedSessions] = useState(null);
     const navigate = useNavigate();
+
+    const openSessionDetails = (sessionId) => {
+        const session = sessions.find((s) => s.id === sessionId || s.meetingId === sessionId);
+        if (session) {
+            setSelectedSessions(session);
+        }
+    };
 
     return (
         <main className="flex-1 max-w-7xl w-full mx-auto p-6 md:p-12">
@@ -32,8 +40,15 @@ const Sessions = () => {
                 sessions.length === 0 ? (
                     <EmptySessions />
                 ) : (
-                    <div>
-                        <p>Session Card</p>
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        {sessions.map((session) => (
+                            <SessionCard
+                                key={session.id}
+                                session={session}
+                                onOpenDetails={openSessionDetails}
+                                onRejoin={(meetingId) => navigate(`/meeting/${meetingId}`)}
+                            />
+                        ))}
                     </div>
                 )
             }
