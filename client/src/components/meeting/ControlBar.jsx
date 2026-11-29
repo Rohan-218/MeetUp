@@ -2,11 +2,9 @@ import { CheckIcon, CopyIcon, MessageSquareIcon, MicIcon, MicOffIcon, PhoneOffIc
 import React, { useState } from 'react';
 import { toast } from "react-hot-toast";
 
-const ControlBar = ({
-    roomId, audioEnabled, videoEnabled, onToggleAudio, onToggleVideo, onToggleChat,
+const ControlBar = ({roomId, audioEnabled, videoEnabled, onToggleAudio, onToggleVideo, onToggleChat,
     onToggleParticipants, isChatOpen, isParticipantsOpen, unreadCount, participantCount,
-    isHost, onLeave, onEndMeeting
-}) => {
+    isHost, onLeave, onEndMeeting }) => {
 
     const [copied, setCopied] = useState(false);
 
