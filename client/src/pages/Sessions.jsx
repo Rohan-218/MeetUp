@@ -4,6 +4,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { dummySessions } from '../assets/asset';
 import EmptySessions from '../components/sessions/EmptySessions';
 import SessionCard from '../components/sessions/SessionCard';
+import SessionDetailModal from '../components/sessions/SessionDetailModal';
 
 const Sessions = () => {
 
@@ -54,7 +55,10 @@ const Sessions = () => {
             }
 
             {/* Session Detail Modal */}
-            <p>Session Detail Modal</p>
+            <SessionDetailModal
+                session={selectedSession}
+                onClose={() => setSelectedSessions(null)}
+            />
 
         </main>
     );
