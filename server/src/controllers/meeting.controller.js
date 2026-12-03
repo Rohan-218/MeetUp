@@ -118,18 +118,18 @@ export const createMeeting = async (req, res) => {
                 meeting = createdMeeting;
                 break;
 
-            } catch (error) {
+            } catch (err) {
                 // Retry only if meeting ID already exists
                 if (
-                    error.code === "23505" &&
-                    error.constraint === "meetings_meeting_id_key" &&
+                    err.code === "23505" &&
+                    err.constraint === "meetings_meeting_id_key" &&
                     attempts < maxAttempts - 1
                 ) {
                     attempts++;
                     continue;
                 }
 
-                throw error;
+                throw err;
             }
         }
 
@@ -148,11 +148,11 @@ export const createMeeting = async (req, res) => {
             }
         });
 
-    } catch (error) {
-        console.error("Error creating meeting:", error);
+    } catch (err) {
+        console.error("Error creating meeting:", err);
         return res.status(500).json({
             error: "Internal server error",
-            message: error.message
+            message: err.message
         });
     }
 };
@@ -200,11 +200,11 @@ export const getMeeting = async (req, res) => {
             }
         });
 
-    } catch (error) {
-        console.error("Error fetching meeting:", error);
+    } catch (err) {
+        console.error("Error fetching meeting:", err);
         return res.status(500).json({
             error: "Internal server error",
-            message: error.message
+            message: err.message
         });
     }
 };
@@ -304,11 +304,11 @@ export const getUserSessions = async (req, res) => {
             meetings: formattedMeetings
         });
 
-    } catch (error) {
-        console.error("Error fetching user sessions:", error);
+    } catch (err) {
+        console.error("Error fetching user sessions:", err);
         return res.status(500).json({
             error: "Internal server error",
-            message: error.message
+            message: err.message
         });
     }
 };
@@ -426,8 +426,8 @@ export const getSessionsDetails = async (req, res) => {
             meeting: formattedMeeting
         });
 
-    } catch (error) {
-        console.error("Error fetching meeting details:", error);
+    } catch (err) {
+        console.error("Error fetching meeting details:", err);
 
         return res.status(500).json({
             error: "Internal server error"
@@ -493,11 +493,11 @@ export const getMeetingStats = async (req, res) => {
             }
         });
 
-    } catch (error) {
-        console.error("Error fetching meeting statistics:", error);
+    } catch (err) {
+        console.error("Error fetching meeting statistics:", err);
         return res.status(500).json({
             error: "Internal server error",
-            message: error.message
+            message: err.message
         });
     }
 };

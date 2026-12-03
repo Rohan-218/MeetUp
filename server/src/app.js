@@ -8,7 +8,9 @@ import meetingRouter from "./routes/meeting.routes.js";
 
 const app = express();
 
-const allowedOrigins = process.env.ORIGINS.split(",");
+const allowedOrigins = process.env.ORIGINS
+    ?.split(",")
+    .map((origin) => origin.trim()) || [];
 
 app.use(
     cors({
@@ -34,5 +36,11 @@ app.get("/", (req, res) => {
 });
 
 app.use("/api/meetings", meetingRouter);
+
+// Error-handling middleware
+app.use((err, _req, res, _next) => {
+    console.error(`[Error] ${err.message}`);
+    res.status(500).json({ error: err.message });
+});
 
 export default app;

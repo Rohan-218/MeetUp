@@ -23,7 +23,7 @@ export const handleClerkWebhook = async (req, res) => {
 					VALUES (${userId}, ${name}, ${primaryEmail}, ${image}, ${plan})
 					ON CONFLICT (id) DO UPDATE SET
 						id = EXCLUDED.id,
-                        email = EXCLUDED.email,
+                        email = COALESCE(NULLIF(EXCLUDED.email, ''), users.email),
 						name = EXCLUDED.name,
 						image = EXCLUDED.image,
 						plan = EXCLUDED.plan,
@@ -69,8 +69,8 @@ export const handleClerkWebhook = async (req, res) => {
             success: true,
             eventType,
         });
-    } catch (error) {
-        console.log("Error verifying Clerk webhook:", error.message || error);
-        return res.status(400).json({error: "Webhook verification failed: " + (error.message || error)});
+    } catch (err) {
+        console.log("Error verifying Clerk webhook:", err.message || err);
+        return res.status(400).json({error: "Webhook verification failed: " + (err.message || err)});
     }
 };

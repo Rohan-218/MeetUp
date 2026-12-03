@@ -75,8 +75,8 @@ export async function initDB() {
             ON meeting_messages(meeting_id, timestamp ASC);
         `;
 
-    } catch (error) {
-        console.error("Error initializing database tables:", error);
-        throw error;
+    } catch (err) {
+        console.error("Error initializing database tables:", err);
+        throw err;
     }
 }
