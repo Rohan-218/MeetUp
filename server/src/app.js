@@ -4,6 +4,7 @@ import cookieParser from "cookie-parser";
 import { clerkMiddleware } from "@clerk/express";
 
 import { handleClerkWebhook } from "./controllers/webhook.controller.js";
+import meetingRouter from "./routes/meeting.routes.js";
 
 const app = express();
 
@@ -32,6 +33,6 @@ app.get("/", (req, res) => {
     res.status(200).send("API IS WORKING");
 });
 
-app.get("/api/health", (req, res) => res.send("API is healthy!"));
+app.use("/api/meetings", meetingRouter);
 
 export default app;
