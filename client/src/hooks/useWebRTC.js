@@ -25,7 +25,7 @@ const useWebRTC = (_roomId, user, onMeetingEnded, _enabled = true) => {
                 return stream;
             }
         } catch (_error) {
-            console.log("Mock WebRTC: Running in camera preview fallback mode");
+            console.error("Mock WebRTC: Running in camera preview fallback mode");
         }
 
         return null;

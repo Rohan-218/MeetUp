@@ -70,7 +70,7 @@ export const handleClerkWebhook = async (req, res) => {
             eventType,
         });
     } catch (err) {
-        console.log("Error verifying Clerk webhook:", err.message || err);
+        console.error("Error verifying Clerk webhook:", err.message || err);
         return res.status(400).json({error: "Webhook verification failed: " + (err.message || err)});
     }
 };
