@@ -3,7 +3,7 @@ import cors from "cors";
 import cookieParser from "cookie-parser";
 import { clerkMiddleware } from "@clerk/express";
 
-import { handleClerkWebhook } from "./controllers/webhookController.js";
+import { handleClerkWebhook } from "./controllers/webhook.controller.js";
 
 const app = express();
 

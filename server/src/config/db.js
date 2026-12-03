@@ -1,4 +1,4 @@
-import { neon, Pool } from "@neondatabase/serverless";
+import { neon } from "@neondatabase/serverless";
 
 if (!process.env.DATABASE_URL) {
     throw new Error("DATABASE_URL is not defined");
@@ -8,6 +8,7 @@ export const sql = neon(process.env.DATABASE_URL);
 
 export async function initDB() {
     try {
+        // Create users table
         await sql`
             CREATE TABLE IF NOT EXISTS users (
                 id VARCHAR(255) PRIMARY KEY,
@@ -20,6 +21,7 @@ export async function initDB() {
             );
         `;
 
+        // Create meetings table
         await sql`
             CREATE TABLE IF NOT EXISTS meetings (
                 id SERIAL PRIMARY KEY,
@@ -33,6 +35,7 @@ export async function initDB() {
             );
         `;
 
+        // Create meeting participants table
         await sql`
             CREATE TABLE IF NOT EXISTS meeting_participants (
                 id SERIAL PRIMARY KEY,
@@ -44,6 +47,7 @@ export async function initDB() {
             );
         `;
 
+        // Create meeting messages table
         await sql`
             CREATE TABLE IF NOT EXISTS meeting_messages (
                 id SERIAL PRIMARY KEY,
@@ -54,6 +58,23 @@ export async function initDB() {
                 timestamp TIMESTAMPTZ DEFAULT NOW()
             );
         `;
+
+        // Create indexes
+        await sql`
+            CREATE INDEX IF NOT EXISTS idx_meetings_host_created
+            ON meetings(host_id, created_at DESC);
+        `;
+
+        await sql`
+            CREATE INDEX IF NOT EXISTS idx_participants_meeting_user
+            ON meeting_participants(meeting_id, user_id);
+        `;
+
+        await sql`
+            CREATE INDEX IF NOT EXISTS idx_messages_meeting_timestamp
+            ON meeting_messages(meeting_id, timestamp ASC);
+        `;
+
     } catch (error) {
         console.error("Error initializing database tables:", error);
         throw error;
