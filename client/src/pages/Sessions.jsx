@@ -1,23 +1,53 @@
 import { ArrowLeftIcon } from 'lucide-react';
-import React, { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { dummySessions } from '../assets/asset';
 import EmptySessions from '../components/sessions/EmptySessions';
 import SessionCard from '../components/sessions/SessionCard';
 import SessionDetailModal from '../components/sessions/SessionDetailModal';
+import api from '../config/api.js';
+import Loader from '../components/Loader.jsx';
+import { useAuth } from '@clerk/react';
 
 const Sessions = () => {
 
-    const [sessions] = useState(dummySessions);
+    const [sessions, setSessions] = useState([]);
     const [selectedSession, setSelectedSessions] = useState(null);
+    const [loading, setLoading] = useState(true);
     const navigate = useNavigate();
 
-    const openSessionDetails = (sessionId) => {
-        const session = sessions.find((s) => s.id === sessionId || s.meetingId === sessionId);
-        if (session) {
-            setSelectedSessions(session);
-        }
+    const {isLoaded, isSignedIn} = useAuth();
+
+    useEffect(() => {
+        const fetchSessions = async () => {
+            if (!isLoaded || !isSignedIn) return;
+
+            try {
+                const response = await api("/api/meetings/sessions");
+                setSessions(response.data.meetings || []);
+            } catch (error) {
+                toast.error("Failed to load meeting sessions");
+                console.error("Error fetching sessions:", error);
+            } finally {
+                setLoading(false);
+            }
+        };
+
+        fetchSessions();
+    }, [isLoaded, isSignedIn]);
+
+    const openSessionDetails = async (sessionId) => {
+        try {
+            const response = await api.get(`api/meetins/sessions/${sessionId}`);
+            setSelectedSessions(response.data.meeting);
+        } catch (error) {
+            toast.error("Failed to load session details");
+            console.error("Error fetching session details:", error);
+        } 
     };
+
+    if (loading) {
+        return <Loader text="Loading meeting history..." />
+    }
 
     return (
         <main className="flex-1 max-w-7xl w-full mx-auto p-6 md:p-12">
