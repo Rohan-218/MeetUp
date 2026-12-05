@@ -1,19 +1,20 @@
-import React, { useCallback, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { dummyMeetingDetails, dummyUser } from '../assets/asset';
 import VideoGrid from '../components/meeting/VideoGrid';
 import useWebRTC from "../hooks/useWebRTC";
-import useChat from "../hooks/useChat";
+import useChat from "../hooks/UseChat.js";
 import ChatPanel from '../components/meeting/ChatPanel';
 import ParticipantList from '../components/meeting/ParticipantList';
 import ControlBar from '../components/meeting/ControlBar';
 import toast from 'react-hot-toast';
+import { useUser } from "@clerk/react";
 
 const MeetingRoom = () => {
 
     const {meetingId} = useParams();
     const navigate = useNavigate();
-    const userData = dummyUser;
+    const {user} = useUser();
     
     const [isParticipantsOpen, setIsParticipantsOpen] = useState(false);
 

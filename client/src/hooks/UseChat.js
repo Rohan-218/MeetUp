@@ -1,10 +1,33 @@
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { dummyInitialChatMessages } from "../assets/asset";
+import { socket } from "../config/socket";
 
-const useChat = (_roomId, user) => {
+const useChat = (roomId, user) => {
     const [messages, setMessages] = useState(dummyInitialChatMessages);
     const [unreadCount, setUnreadCount] = useState(0);
     const [isChatOpen, setIsChatOpen] = useState(false);
+
+    const isChatOpenRef = useRef(isChatOpen);
+    useEffect(() => {
+        isChatOpenRef.current = isChatOpen;
+    }, [isChatOpen]);
+    
+    useEffect(() => {
+        if (!roomId) return;
+        const handleReceiveMessage = (message) => {
+            setMessages((prev) => [...prev, message]);
+
+            if (!isChatOpenRef.current) {
+                setUnreadCount((prev) => prev + 1);
+            }
+        };
+        
+        socket.on("receive-message", handleReceiveMessage);
+        return () => {
+            socket.off("receive-message", handleReceiveMessage);
+        };
+    }, [roomId]);
+    
 
     const sendMessage = useCallback(
         (text) => {
@@ -20,10 +43,10 @@ const useChat = (_roomId, user) => {
             minute: "2-digit",
             }),
         };
+        socket.emit("send-message", { roomId, message });
 
-        setMessages((prev) => [...prev, message]);
         },
-        [user],
+        [roomId, user?.id, user?.name],
     );
 
     const toggleChat = useCallback(() => {
