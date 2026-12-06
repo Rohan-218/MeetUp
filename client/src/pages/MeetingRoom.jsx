@@ -1,6 +1,5 @@
 import { useCallback, useMemo, useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { dummyMeetingDetails, dummyUser } from '../assets/asset';
 import VideoGrid from '../components/meeting/VideoGrid';
 import { useWebRTC } from "../hooks/useWebRTC.js";
 import useChat from "../hooks/UseChat.js";
@@ -18,7 +17,7 @@ const MeetingRoom = () => {
     const navigate = useNavigate();
     const {user} = useUser();
     
-    const [isParticipantsOpen, setIsParticipantsOpen] = useState(false);
+    const [activePanel, setActivePanel] = useState(null);
     const [meeting, setMeeting] = useState(null);
     const [loadingMeeting, setLoadingMeeting] = useState(true);
 
@@ -31,7 +30,7 @@ const MeetingRoom = () => {
             email: user.primaryEmailAddress?.emailAddress || "",
             image: user.imageUrl || "",
         };
-    }, [user.id, user.fullName, user.firstName, user.primaryEmailAddress?.emailAddress, user.imageUrl]);
+    }, [user]);
 
     // Fetch meeting details to verify validity BEFORE enabling WebRTC camera access
     useEffect(() => {
@@ -65,8 +64,8 @@ const MeetingRoom = () => {
         = useWebRTC(meetingId, userData, handleMeetingEnded);
 
     // Initialize Chat
-    const {messages, sendMessage, unreadCount, isChatOpen, toggleChat} 
-        = useChat(meetingId, userData);
+    const {messages, sendMessage, unreadCount} 
+        = useChat(meetingId, userData, activePanel === "chat");
 
     const hostId = meeting?.host?.id || meeting?.host;
     const isHost = Boolean(userData?.id && hostId && hostId.toString() === userData.id.toString());
@@ -95,7 +94,7 @@ const MeetingRoom = () => {
             >
                 <div className="flex items-center gap-3">
                     <h2 className="text-base font-semibold text-slate-900 tracking-tight">
-                        {dummyMeetingDetails.title} ({meetingId || dummyMeetingDetails.meetingId})
+                        {meeting?.title} ({meetingId})
                     </h2>
                     <span className="size-1.5 rounded-full bg-emerald-500 animate-pulse" />
                 </div>
@@ -115,37 +114,37 @@ const MeetingRoom = () => {
 
                 {/* In Meeting Chat Drawer */}
                 <ChatPanel 
-                    isOpen={isChatOpen}
-                    onClose={toggleChat}
+                    isOpen={activePanel === "chat"}
+                    onClose={() => setActivePanel(null)}
                     messages={messages}
                     onSendMessage={sendMessage}
                     currentUser={userData}
-                /> 
+                />
                 
                 {/* Participant Drawer */}
                 <ParticipantList
-                    isOpen={isParticipantsOpen}
-                    onClose={() => setIsParticipantsOpen(false)}
+                    isOpen={activePanel === "participants"}
+                    onClose={() => setActivePanel(null)}
                     localUser={userData}
                     localAudio={audioEnabled}
                     localVideo={videoEnabled}
                     remoteUsers={remoteUsers}
-                    meetingHostId={dummyUser.id}
+                    meetingHostId={hostId}
                 />
 
             </div>
 
             {/* Bottom Floating Control Bar */}
             <ControlBar
-                roomId={meetingId || dummyMeetingDetails.meetingId}
+                roomId={meetingId}
                 audioEnabled={audioEnabled}
                 videoEnabled={videoEnabled}
                 onToggleAudio={toggleAudio}
                 onToggleVideo={toggleVideo}
-                onToggleChat={toggleChat}
-                onToggleParticipants={()=> setIsParticipantsOpen((prev)=> !prev)}
-                isChatOpen={isChatOpen}
-                isParticipantsOpen={isParticipantsOpen}
+                onToggleChat={() => setActivePanel(prev => prev === "chat" ? null : "chat")}
+                onToggleParticipants={() => setActivePanel(prev => prev === "participants" ? null : "participants")}
+                isChatOpen={activePanel === "chat"}
+                isParticipantsOpen={activePanel === "participants"}
                 unreadCount={unreadCount}
                 participantCount={1 + remoteUsers.length}
                 isHost={isHost}
