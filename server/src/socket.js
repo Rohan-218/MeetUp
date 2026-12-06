@@ -520,10 +520,6 @@ export function setupSocketIO(io) {
                     AND left_at IS NULL
                 `;
 
-                io.to(currentRoomId).emit("meeting-ended", {
-                    message: "The meeting has been ended by the host."
-                });
-
                 rooms.delete(currentRoomId);
 
                 io.in(currentRoomId).socketsLeave(currentRoomId);
