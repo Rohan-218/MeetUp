@@ -41,7 +41,7 @@ export const handleClerkWebhook = async (req, res) => {
                 const image = data.image_url || "";
 
                 await sql`
-					INSERT INTO users (id, name, email, image, plan)
+					INSERT INTO users (id, name, email, image)
 					VALUES (${userId}, ${name}, ${primaryEmail}, ${image})
 					ON CONFLICT (id) DO UPDATE SET
 						id = EXCLUDED.id,

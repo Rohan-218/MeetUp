@@ -32,7 +32,7 @@ const Dashboard = () => {
                 const { data } = await api.get("/api/meetings/stats");
                 setStats(data.stats);
             } catch (error) {
-                toast.error(error.response?.data?.error || error.message);
+                toast.error(error.res?.data?.error || error.message);
             }
         };
         fetchStats();
@@ -44,15 +44,15 @@ const Dashboard = () => {
         setIsCreating(true);
         
         try {
-            const response = await api.post("/api/meetings",
+            const res = await api.post("/api/meetings",
                 { title: `${userName}'s Meeting` }
             );
 
-            const meetingId = response.data.meeting.meetingId;
+            const meetingId = res.data.meeting.meetingId;
             toast.success("Meeting Created");
             navigate(`/meeting/${meetingId}`);
         } catch (error) {
-            toast.error(error.response?.data?.error || error.message);
+            toast.error(error.res?.data?.error || error.message);
         } finally {
             setIsCreating(false);
         }

@@ -1,7 +1,9 @@
 import axios from "axios";
 
 const api = axios.create({
-    baseURL: import.meta.env.VITE_BASE_URL,
+    baseURL: window.location.hostname === "localhost"
+        ? import.meta.env.VITE_BASE_URL || "http://localhost:3000"
+        : import.meta.env.VITE_MOBILE_URL || "http://192.168.29.241:3000",
     withCredentials: true
 });
 

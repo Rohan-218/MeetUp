@@ -74,7 +74,7 @@ const ControlBar = ({roomId, audioEnabled, videoEnabled, onToggleAudio, onToggle
                 {/* Chat Toggle */}
                 <button
                     onClick={onToggleChat}
-                    className={`p-3.5 rounded-2xl transition-all cursor-pointer border ${isChatOpen
+                    className={`relative p-3.5 rounded-2xl transition-all cursor-pointer border ${isChatOpen
                         ? "bg-primary text-white border-primary shadow-md shadow-primary/20"
                         : "bg-slate-100 hover:bg-slate-200 text-slate-800 border-slate-300 shadow-xs"
                     }`}

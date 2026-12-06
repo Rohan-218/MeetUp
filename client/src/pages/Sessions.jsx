@@ -1,6 +1,7 @@
 import { ArrowLeftIcon } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import toast from 'react-hot-toast';
 import EmptySessions from '../components/sessions/EmptySessions';
 import SessionCard from '../components/sessions/SessionCard';
 import SessionDetailModal from '../components/sessions/SessionDetailModal';
@@ -22,8 +23,8 @@ const Sessions = () => {
             if (!isLoaded || !isSignedIn) return;
 
             try {
-                const response = await api("/api/meetings/sessions");
-                setSessions(response.data.meetings || []);
+                const res = await api("/api/meetings/sessions");
+                setSessions(res.data.meetings || []);
             } catch (error) {
                 toast.error("Failed to load meeting sessions");
                 console.error("Error fetching sessions:", error);
@@ -37,8 +38,8 @@ const Sessions = () => {
 
     const openSessionDetails = async (sessionId) => {
         try {
-            const response = await api.get(`api/meetins/sessions/${sessionId}`);
-            setSelectedSessions(response.data.meeting);
+            const res = await api.get(`api/meetings/sessions/${sessionId}`);
+            setSelectedSessions(res.data.meeting);
         } catch (error) {
             toast.error("Failed to load session details");
             console.error("Error fetching session details:", error);

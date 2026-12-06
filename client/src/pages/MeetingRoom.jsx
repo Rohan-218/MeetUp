@@ -1,14 +1,16 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useMemo, useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { dummyMeetingDetails, dummyUser } from '../assets/asset';
 import VideoGrid from '../components/meeting/VideoGrid';
-import useWebRTC from "../hooks/useWebRTC";
+import { useWebRTC } from "../hooks/useWebRTC.js";
 import useChat from "../hooks/UseChat.js";
 import ChatPanel from '../components/meeting/ChatPanel';
 import ParticipantList from '../components/meeting/ParticipantList';
 import ControlBar from '../components/meeting/ControlBar';
 import toast from 'react-hot-toast';
 import { useUser } from "@clerk/react";
+import api from '../config/api.js';
+import Loader from '../components/Loader.jsx';
 
 const MeetingRoom = () => {
 
@@ -17,6 +19,42 @@ const MeetingRoom = () => {
     const {user} = useUser();
     
     const [isParticipantsOpen, setIsParticipantsOpen] = useState(false);
+    const [meeting, setMeeting] = useState(null);
+    const [loadingMeeting, setLoadingMeeting] = useState(true);
+
+    const userData = useMemo(() => {
+        if (!user) return null;
+
+        return {
+            id: user.id,
+            name: user.fullName || user.firstName || user.primaryEmailAddress?.emailAddress?.split("@")[0] || "User",
+            email: user.primaryEmailAddress?.emailAddress || "",
+            image: user.imageUrl || "",
+        };
+    }, [user.id, user.fullName, user.firstName, user.primaryEmailAddress?.emailAddress, user.imageUrl]);
+
+    // Fetch meeting details to verify validity BEFORE enabling WebRTC camera access
+    useEffect(() => {
+        const fetchMeeting = async () => {
+            try {
+                const res = await api.get(`/api/meetings/${meetingId}`);
+                if (res.data.meeting.status === "ended") {
+                    toast.error("The meeting has already ended");
+                    navigate("/dashboard");
+                    return;
+                }
+                setMeeting(res.data.meeting);
+            } catch (error) {
+                toast.error(error.res?.data?.error || error.message);
+                navigate("/dashboard");
+            } finally {
+                setLoadingMeeting(false);
+            }
+        };
+
+        fetchMeeting();
+    }, [meetingId, navigate])
+    
 
     const handleMeetingEnded = useCallback(() => {
         navigate('/dashboard')
@@ -30,9 +68,11 @@ const MeetingRoom = () => {
     const {messages, sendMessage, unreadCount, isChatOpen, toggleChat} 
         = useChat(meetingId, userData);
 
-    const isHost = true;
+    const hostId = meeting?.host?.id || meeting?.host;
+    const isHost = Boolean(userData?.id && hostId && hostId.toString() === userData.id.toString());
 
     const handleLeave = () => {
+        endMeeting();
         toast("You left the meeting");
         navigate("/dashboard");
     };
@@ -40,13 +80,17 @@ const MeetingRoom = () => {
     const handleEndMeeting = () => {
         endMeeting();
         toast("Meeting ended for all participants");
-    ;}
+    };
+
+    if (loadingMeeting) {
+        return <Loader text="Joing meeting room..." />
+    }
 
     return (
-        <div className="h-screen w-screen bg-slate-100 text-slate-90 flex flex-col overflow-hidden relative font-sans">
+        <div className="h-screen w-screen bg-slate-100 text-slate-900 flex flex-col overflow-hidden relative font-sans">
             {/* Top Bar */}
             <header 
-                className="w-full bg-white/90 backdrop-blur-md px-6 py-3 border-b borer-slate-200 
+                className="w-full bg-white/90 backdrop-blur-md px-6 py-3 border-b border-slate-200 
                 flex items-center justify-between z-30 shadow-xs"
             >
                 <div className="flex items-center gap-3">
