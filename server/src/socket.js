@@ -314,7 +314,7 @@ export function setupSocketIO(io) {
                 io.to(targetSocketId).emit("offer", {
                     callerSocketId: socket.id,
                     sdp,
-                    calleruser: roomParticipants.get(socket.id)
+                    callerUser: roomParticipants.get(socket.id)
                 });
 
             } catch (err) {

@@ -115,14 +115,30 @@ export const useWebRTC = (roomId, user, onMeetingEnded, enabled = true) => {
 
             if (!isMounted) return;
 
+            const session = window.Clerk?.session;
+
+            if (!session) {
+                console.error("Clerk session not found");
+                return;
+            }
+
+            const token = await session.getToken();
+
+            if (!token) {
+                console.error("Failed to retrieve Clerk token");
+                return;
+            }
+
+            if (!isMounted) return;
+
+            socket.auth = { token };
+
             if (!socket.connected) {
                 socket.connect();
             }
 
-            // Emit join room
             socket.emit("join-room", {
                 roomId,
-                user,
                 audioEnabled: true,
                 videoEnabled: true,
             });
