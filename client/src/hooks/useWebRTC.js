@@ -235,7 +235,6 @@ export const useWebRTC = (roomId, user, onMeetingEnded, enabled = true) => {
 
             // 9. Handle meeting ended by host
             socket.on("meeting-ended", ({ message }) => {
-                toast.error(message || "This meeting has ended");
                 if (onMeetingEnded) {
                     onMeetingEnded(message);
                 }
